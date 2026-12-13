@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e171e" />
+  <title>Service Pulse | Weekly Report</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" aria-label="Dashboard navigation">
+    <div class="sidebar-head">
+      <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-expanded="true" aria-controls="sidebar" aria-label="Collapse navigation" title="Collapse navigation">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <div class="brand-copy">
+          <div class="brand-name">Service Pulse</div>
+          <div class="brand-subtitle">WEEKLY PERFORMANCE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="period-row" id="periodRow" title="Reporting period">
+      <span class="period-text" id="period-range">OctW2 – NovW1</span>
+      <span class="period-rail" id="periodRail" aria-hidden="true">NOV</span>
+      <span class="visually-hidden" id="source-status">DEMO DATA</span>
+      <span class="data-status-dot demo" id="dataStatusDot" aria-hidden="true"></span>
+    </div>
+
+    <div class="report-switcher" role="tablist" aria-label="Report">
+      <button class="report-tab active" id="overviewReportTab" type="button" role="tab" aria-selected="true" aria-controls="overviewReport" data-report="overview" aria-label="Overview KPI">
+        <span class="tab-full">Overview KPI</span><span class="tab-short" aria-hidden="true">OV</span>
+      </button>
+      <button class="report-tab" id="serviceReportTab" type="button" role="tab" aria-selected="false" aria-controls="serviceReport" data-report="service" aria-label="Customer Service Performance">
+        <span class="tab-full">Customer Service Performance</span><span class="tab-short" aria-hidden="true">CS</span>
+      </button>
+      <button class="report-tab" id="transactionsReportTab" type="button" role="tab" aria-selected="false" aria-controls="transactionReport" data-report="transactions" aria-label="Fintech Channel Performance">
+        <span class="tab-full">Fintech Channel Performance</span><span class="tab-short" aria-hidden="true">FC</span>
+      </button>
+    </div>
+
+    <div class="sidebar-bottom">
+      <a href="data/Weekly_Report_Data.xlsx" download class="sidebar-template" title="Download Excel template" aria-label="Download Excel template">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4M5 19h14"/></svg>
+        <span class="sidebar-action-label">Download Excel template</span>
+      </a>
+      <div class="sidebar-icons">
+        <button class="sidebar-icon" id="refresh-data" type="button" title="Refresh data" aria-label="Refresh data">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg>
+        </button>
+        <button class="sidebar-icon" id="reset-demo" type="button" title="Reset to sample data" aria-label="Reset to sample data">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6.1M4 5v6h6"/></svg>
+        </button>
+        <button class="sidebar-icon theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+          <svg class="theme-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        </button>
+      </div>
+      <div class="sidebar-load">
+        <button class="button button-primary sidebar-load-btn" id="theme-picker-toggle" type="button" aria-label="Pick theme: colors and font" title="Pick theme (colors &amp; font)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor"/><path d="M12 21c4 0 7-2 7-5 0-2-2-3-4-3h-2a2 2 0 0 1-2-2c0-1.5 1-2 1-3.5C12 5 8 3 5.6 5.5 3 8.2 4 12.5 6 15c1.2 1.5 2 2.6 2 4 0 1.2 1 2 4 2z"/></svg>
+          <span class="sidebar-action-label">Pick Theme</span>
+        </button>
+        <button class="button button-quiet sidebar-load-btn" id="load-folder" type="button" title="Select a folder containing monthly/weekly CSV subfolders, or a workbook" aria-label="Load data folder">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span class="sidebar-action-label">Load data folder</span>
+        </button>
+        <button class="button button-primary sidebar-load-btn" id="load-excel" type="button" aria-label="Load Excel">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></svg>
+          <span class="sidebar-action-label">Load Excel</span>
+        </button>
+      </div>
+    </div>
+    <div class="sidebar-footer">LOCAL REPORT · YOUR DATA STAYS IN THE BROWSER</div>
+    <input id="file-input" type="file" accept=".xlsx,.xls" hidden />
+    <input id="folder-input" type="file" accept=".xlsx,.xls,.csv" webkitdirectory directory multiple hidden />
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar" id="topbar">
+</div>
+      <div class="week-picker-wrap" id="weekPickerWrap">
+        <label class="week-picker-label" for="weekPicker">Week</label>
+        <select id="weekPicker" class="week-picker" aria-label="Select reporting week"></select>
+        <div class="week-picker-note" id="weekPickerNote" aria-live="polite"></div>
+      </div>
+      <div class="topbar-nav" id="topbarNav">
+        <div class="sidebar-label" id="sideNavLabel">REPORT SECTIONS</div>
+        <nav class="side-nav" id="serviceNav" aria-label="Customer service sections">
+          <a class="nav-link active" href="#enquiries" data-section="enquiries"><span class="nav-index">01</span><span>Enquiries</span></a>
+          <a class="nav-link" href="#complaints" data-section="complaints"><span class="nav-index">02</span><span>Complaints &amp; requests</span></a>
+          <a class="nav-link" href="#agent-activities" data-section="agent-activities"><span class="nav-index">03</span><span>Agent Activities</span></a>
+          <a class="nav-link" href="#operations" data-section="operations"><span class="nav-index">04</span><span>Operations</span></a>
+        </nav>
+        <nav class="side-nav" id="transactionNav" aria-label="Transaction sections" hidden>
+          <a class="nav-link active" href="#txn-channels" data-section="txn-channels"><span class="nav-index">01</span><span>Transactions by Product</span></a>
+          <a class="nav-link" href="#txn-services" data-section="txn-services"><span class="nav-index">02</span><span>Transactions by Service</span></a>
+          <a class="nav-link" href="#txn-trends" data-section="txn-trends"><span class="nav-index">03</span><span>Trends</span></a>
+          <a class="nav-link" href="#txn-wow" data-section="txn-wow"><span class="nav-index">04</span><span>WoW trend</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="content-area">
+      <div class="report-panel" id="overviewReport" role="tabpanel" aria-labelledby="overviewReportTab">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">AT A GLANCE</div>
+            <h2>Overview KPI</h2>
+            <p>Selected week across customer service and fintech. Changes versus the previous week where comparable.</p>
+          </div>
+          <div class="section-meta" id="overviewWeekLabel">SELECTED WEEK</div>
+        </div>
+        <div class="overview-sections" id="overview-sections"></div>
+      </div>
+
+      <div class="report-panel" id="serviceReport" role="tabpanel" aria-labelledby="serviceReportTab" hidden>
+        <section id="enquiries" class="report-section">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">01 / CUSTOMER DEMAND</div>
+              <h2>Enquiries</h2>
+              <p>Selected-week channel performance, four-week trend and enquiry topics.</p>
+            </div>
+            <div class="latest-label">SELECTED WEEK <strong id="latest-week-label">NovW1</strong></div>
+          </div>
+
+          <div class="kpi-grid enquiry-kpis" id="enquiry-kpis"></div>
+
+          <div class="content-grid enquiry-volume-grid">
+            <article class="panel volume-panel">
+              <div class="panel-heading">
+                <div><h3>Enquiry volume</h3><p>Weekly total across all channels · latest four weeks</p></div>
+                <span class="panel-unit">ENQUIRIES</span>
+              </div>
+              <div id="enquiry-volume-chart" class="chart volume-chart" role="img" aria-label="Enquiry volume for the latest four weeks"></div>
+              <div class="comparison-strip" id="enquiry-comparison"></div>
+              <div class="chart-note" data-note="enquiry-volume"></div>
+            </article>
+            <article class="panel donut-panel">
+              <div class="panel-heading">
+                <div><h3>Top 5 enquiry topics</h3><p id="enquiry-top5-subtitle">Combined across all channels · latest week</p></div>
+                <span class="panel-unit">ENQUIRIES</span>
+              </div>
+              <div id="enquiry-top5-chart" class="chart donut-chart" role="img" aria-label="Top five enquiry topics for the latest week"></div>
+              <div id="enquiry-top5-legend" class="topic-legend"></div>
+              <div class="panel-insight" id="enquiry-top5-insight"></div>
+              <div class="chart-note" data-note="enquiry-top5"></div>
+            </article>
+          </div>
+
+          <div class="section-subheading">
+            <div><h3>Enquiries trend</h3><p>Latest week's Top 10 topics with their position in each of the four weeks.</p></div>
+            <span class="range-label" id="enquiry-trend-range">OCTW2 · OCTW3 · OCTW4 · NOVW1</span>
+          </div>
+          <div class="content-grid trend-grid">
+            <article class="panel table-panel">
+              <div class="panel-heading"><div><h3>Topic breakdown</h3><p>Weekly ranking positions · movement vs previous week</p></div><span class="panel-unit">TOP 10</span></div>
+              <div class="table-wrap"><table id="enquiry-trend-table"></table></div><p class="ranking-note">Week columns show rank positions, not counts. Ranks are calculated against all topics in each week; ↑ improved, ↓ dropped, NEW no previous-week record, N/A no source record.</p>
+            </article>
+            <article class="panel takeaway-panel">
+              <div class="panel-heading"><div><h3>Key takeaways</h3><p>Latest rank, movement and topics leaving the Top 10</p></div><span class="sparkle">✦</span></div>
+              <div id="enquiry-takeaways"></div>
+              <div class="chart-note" data-note="enquiry-takeaways"></div>
+            </article>
+          </div>
+
+          <div class="section-subheading aht-heading">
+            <div><h3>Average handling time</h3><p>Four-week AHT trend for Voice, WhatsApp and Social Media. Points outside their target band are highlighted red.</p></div>
+            <span class="range-label">MINUTES : SECONDS</span>
+          </div>
+          <article class="panel aht-panel">
+            <div class="panel-heading">
+              <div><h3>AHT by channel</h3><p>Lower handling time indicates a shorter average interaction.</p></div>
+              <span class="panel-unit">AVERAGE MINUTES</span>
+            </div>
+            <div id="aht-trend-chart" class="chart aht-chart" role="img" aria-label="Average handling time by channel for the latest four weeks"></div>
+            <div id="aht-channel-summary" class="aht-channel-summary"></div>
+            <div class="chart-note" data-note="aht-trend"></div>
+          </article>
+          <div class="section-subheading compact-heading">
+            <div><h3>Latest-week top topics by channel</h3><p>Five highest-volume topics in each channel, with the average handling time for each topic.</p></div>
+            <span class="range-label" id="aht-latest-label">LATEST: NOVW4</span>
+          </div>
+          <div class="aht-topic-grid" id="aht-topic-cards"></div>
+        </section>
+
+        <section id="complaints" class="report-section complaints-section">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">02 / SERVICE QUALITY</div>
+              <h2>Complaints &amp; requests</h2>
+              <p>Selected-week case volumes, resolution performance and four-week complaint trends.</p>
+            </div>
+            <div class="latest-label">SELECTED WEEK <strong id="complaint-latest-week">NovW1</strong></div>
+          </div>
+
+          <div class="kpi-grid complaint-kpis" id="complaint-kpis"></div>
+
+          <div class="content-grid complaints-chart-grid">
+            <article class="panel complaints-volume-panel">
+              <div class="panel-heading"><div><h3>Complaints vs service requests</h3><p>Weekly case volumes across the latest four weeks.</p></div><span class="panel-unit">CASES</span></div>
+              <div id="complaints-volume-chart" class="chart complaints-chart" role="img" aria-label="Complaints and service requests for the latest four weeks"></div>
+              <div class="chart-key"><span><i class="key-swatch complaint"></i>Complaints</span><span><i class="key-swatch requests"></i>Service requests</span></div>
+              <div class="chart-note" data-note="complaints-volume"></div>
+            </article>
+            <article class="panel donut-panel">
+              <div class="panel-heading"><div><h3>Top 5 complaint topics</h3><p id="complaint-top5-subtitle">Latest week</p></div><span class="panel-unit">COMPLAINTS</span></div>
+              <div id="complaint-top5-chart" class="chart donut-chart" role="img" aria-label="Top five complaint topics for the latest week"></div>
+              <div id="complaint-top5-legend" class="topic-legend"></div>
+              <div class="panel-insight" id="complaint-top5-insight"></div>
+              <div class="chart-note" data-note="complaint-top5"></div>
+            </article>
+          </div>
+
+          <div class="section-subheading">
+            <div><h3>Complaint trends</h3><p>Latest week's Top 10 complaint topics with their position in each of the four weeks.</p></div>
+            <span class="range-label" id="complaint-trend-range">OCTW2 · OCTW3 · OCTW4 · NOVW1</span>
+          </div>
+          <div class="content-grid trend-grid">
+            <article class="panel table-panel">
+              <div class="panel-heading"><div><h3>Complaint topic breakdown</h3><p>Weekly ranking positions · movement vs previous week</p></div><span class="panel-unit">TOP 10</span></div>
+              <div class="table-wrap"><table id="complaint-trend-table"></table></div><p class="ranking-note">Week columns show rank positions, not counts. Ranks are calculated against all topics in each week; ↑ improved, ↓ dropped, NEW no previous-week record, N/A no source record.</p>
+            </article>
+            <article class="panel takeaway-panel">
+              <div class="panel-heading"><div><h3>Key takeaways</h3><p>Latest rank, movement and topics leaving the Top 10</p></div><span class="sparkle">✦</span></div>
+              <div id="complaint-takeaways"></div>
+              <div class="chart-note" data-note="complaint-takeaways"></div>
+            </article>
+          </div>
+        </section>
+
+        <section id="agent-activities" class="report-section">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">03 / AGENT ACTIVITY</div>
+              <h2>Agent Activities</h2>
+              <p>Ticket ownership and live status for every agent. An agent with an unclosed ticket is non-active.</p>
+            </div>
+            <div class="latest-label">STATUS <strong id="agent-status-label">LIVE</strong></div>
+          </div>
+
+          <div class="kpi-grid agent-kpis" id="agent-kpis"></div>
+
+          <article class="panel channel-state-panel">
+            <div class="panel-heading">
+              <div><h3>Channel state</h3><p>Agents, active and non-active by channel · select a card to filter the table</p></div>
+              <span class="panel-unit" id="channelStateUnit">—</span>
+            </div>
+            <div class="channel-state-grid" id="channelStateGrid"></div>
+          </article>
+
+          <article class="panel table-panel agent-table-panel">
+            <div class="panel-heading">
+              <div><h3>Agent activity log</h3><p>One row per agent · expand a row to see their tickets</p></div>
+              <span class="panel-unit" id="agent-table-count">—</span>
+            </div>
+
+            <div class="agent-toolbar">
+              <label class="agent-search">
+                <span aria-hidden="true">⌕</span>
+                <input type="search" id="agentSearch" placeholder="Search agent, ID, supervisor, ticket…" aria-label="Search agents">
+              </label>
+              <div class="agent-status-filters" role="group" aria-label="Filter by status">
+                <button type="button" class="agent-filter is-active" data-status="all" aria-pressed="true">All <span id="agentFilterAll">0</span></button>
+                <button type="button" class="agent-filter" data-status="Active" aria-pressed="false">Active <span id="agentFilterActive">0</span></button>
+                <button type="button" class="agent-filter" data-status="Non-active" aria-pressed="false">Non-active <span id="agentFilterNonActive">0</span></button>
+              </div>
+              <label class="agent-channel-select">
+                <span class="visually-hidden">Filter by channel</span>
+                <select id="agentChannelFilter" aria-label="Filter by channel"><option value="all">All channels</option></select>
+              </label>
+              <label class="agent-week-select">
+                <span class="visually-hidden">Filter tickets by week</span>
+                <select id="agentWeekFilter" aria-label="Filter tickets by week"><option value="all">All weeks</option></select>
+              </label>
+            </div>
+            <p class="agent-week-note" id="agentWeekNote" hidden>Status is based on all open tickets. The week picker filters ticket counts and the ticket log only.</p>
+            <div class="agent-active-filters" id="agentActiveFilters" hidden></div>
+            <div class="table-wrap agent-table-wrap" tabindex="0" role="region" aria-label="Agent activity table, scroll horizontally if needed">
+              <table id="agent-table" class="agent-table">
+                <caption class="visually-hidden">Agent activity with ticket counts and current status</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" aria-sort="none"><button type="button" class="agent-sort" data-sort="name">Agent <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="agent-sort" data-sort="channel">Channel <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="agent-sort" data-sort="supervisor">Supervisor <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" class="num" aria-sort="none"><button type="button" class="agent-sort" id="agentTicketsHeader" data-sort="tickets">Tickets <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" class="num" aria-sort="none"><button type="button" class="agent-sort" id="agentOpenHeader" data-sort="open">Open <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="agent-sort" data-sort="status">Status <span aria-hidden="true">↕</span></button></th>
+                    <th scope="col" aria-sort="none"><button type="button" class="agent-sort" data-sort="lastActivity">Last activity <span aria-hidden="true">↕</span></button></th>
+                  </tr>
+                </thead>
+                <tbody id="agent-table-body"></tbody>
+              </table>
+            </div>
+            <div class="agent-empty" id="agentEmpty" hidden>No agents match your filters. <button type="button" id="agentClearEmpty">Clear filters</button></div>
+            <div class="agent-pagination">
+              <label class="agent-page-size">Rows per page
+                <select id="agentPageSize"><option value="10">10</option><option value="25">25</option><option value="50">50</option></select>
+              </label>
+              <div class="agent-page-info" id="agentPageInfo" aria-live="polite">—</div>
+              <div class="agent-page-buttons">
+                <button type="button" id="agentPrev" aria-label="Previous page">‹</button>
+                <span id="agentPageNumber">1</span>
+                <button type="button" id="agentNext" aria-label="Next page">›</button>
+              </div>
+            </div>
+            <p class="agent-unmatched" id="agentUnmatched" hidden></p>
+          </article>
+        </section>
+
+        <section id="operations" class="report-section">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">04 / OPERATIONS</div>
+              <h2>Operations project progress</h2>
+              <p>Project timeline by week, showing delivery window, status, owner, and weekly updates.</p>
+            </div>
+            <div class="section-meta" id="operationsPeriod">PROJECT PORTFOLIO</div>
+          </div>
+          <div class="kpi-grid operations-kpis" id="operationsKpis">
+            <article class="kpi-card"><div class="kpi-label">ACTIVE PROJECTS</div><div class="kpi-value" id="opsProjectCount">—</div><div class="kpi-meta">Projects in this portfolio</div></article>
+            <article class="kpi-card"><div class="kpi-label">AVERAGE PROGRESS</div><div class="kpi-value" id="opsAverageProgress">—</div><div class="kpi-meta">Across listed projects</div></article>
+            <article class="kpi-card"><div class="kpi-label">ON TRACK</div><div class="kpi-value green" id="opsOnTrack">—</div><div class="kpi-meta">On track / in progress</div></article>
+            <article class="kpi-card"><div class="kpi-label">AT RISK</div><div class="kpi-value amber" id="opsAtRisk">—</div><div class="kpi-meta">Need attention</div></article>
+          </div>
+          <article class="panel operations-summary-panel">
+            <div class="operations-summary-heading">
+              <div><h3>Overall operational status</h3><p id="opsReportingPeriod">Portfolio update</p></div>
+              <span class="status-pill status-in-progress" id="opsOverallStatus">In progress</span>
+            </div>
+            <p id="opsOverallSummary" class="operations-summary-copy">Portfolio summary will appear here when an Operations Summary sheet is loaded.</p>
+          </article>
+          <div id="operationsProjects" class="operations-timeline-host"></div>
+          <div class="report-end"><span class="end-rule"></span><span>END OF WEEKLY REPORT</span><span class="end-rule"></span></div>
+        </section>
+      </div>
+
+      <div class="report-panel" id="transactionReport" role="tabpanel" aria-labelledby="transactionsReportTab" hidden>
+        <div id="txnKpiGrid" class="kpi-grid txn-kpi-grid"></div>
+
+        <section class="report-section" id="txn-channels">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">01 / TRANSACTIONS BY PRODUCT</div>
+              <h2>Transactions by Product</h2>
+              <p>Year-to-date and selected-week value and volume across the five products.</p>
+            </div>
+            <div class="section-meta">SDG · COUNT</div>
+          </div>
+          <div class="txn-section-panels">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3>Transactions by Product Tier (YTD)</h3><p>Year to date · hover for exact SDG amounts and counts</p></div>
+                <span class="panel-unit">SDG / COUNT</span>
+              </div>
+              <div id="txnChannelYtdChart" class="chart txn-dual-chart" role="img" aria-label="Dual-axis chart of year-to-date transaction value and volume by product"></div>
+              <div id="txnChannelYtdTotals" class="txn-totals-strip"></div>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3>Transactions by Product (Last Week)</h3><p>Compact SDG figures with exact amounts in tooltips</p></div>
+                <span class="panel-unit" id="txnChannelWeekLabel">LATEST WEEK</span>
+              </div>
+              <div id="txnChannelWeekChart" class="chart txn-dual-chart" role="img" aria-label="Transaction value and volume by product for the latest week"></div>
+              <div id="txnChannelWeekTotals" class="txn-totals-strip"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="report-section" id="txn-services">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">02 / TRANSACTIONS BY SERVICE</div>
+              <h2>Transactions by Service</h2>
+              <p>Year-to-date and selected-week value and volume across the transaction services.</p>
+            </div>
+            <div class="section-meta">SDG · COUNT</div>
+          </div>
+          <div class="txn-section-panels">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3>Transactions by Service (YTD)</h3><p>Year to date · hover for exact SDG amounts and counts</p></div>
+                <span class="panel-unit">SDG / COUNT</span>
+              </div>
+              <div id="txnServiceYtdChart" class="chart txn-dual-chart" role="img" aria-label="Dual-axis chart of year-to-date transaction value and volume by service"></div>
+              <div id="txnServiceYtdTotals" class="txn-totals-strip"></div>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3>Transactions by Service (Last Week)</h3><p>Compact SDG figures with exact amounts in tooltips</p></div>
+                <span class="panel-unit" id="txnServiceWeekLabel">LATEST WEEK</span>
+              </div>
+              <div id="txnServiceWeekChart" class="chart txn-dual-chart" role="img" aria-label="Transaction value and volume by service for the latest week"></div>
+              <div id="txnServiceWeekTotals" class="txn-totals-strip"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="report-section" id="txn-trends">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">03 / TRENDS</div>
+              <h2>Trends</h2>
+              <p>Month-by-month and week-by-week value and volume. Periods without supplied rows stay empty.</p>
+            </div>
+            <div class="section-meta">SDG · COUNT</div>
+          </div>
+          <div class="txn-section-panels">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3 id="txnMonthlyTitle">Monthly Trend</h3><p>Two lines for count and SDG value · MTD labelled where applicable</p></div>
+                <span class="panel-unit" id="txnMonthlyRange">YEAR TO DATE</span>
+              </div>
+              <div id="txnMonthlyTrendChart" class="chart txn-dual-chart" role="img" aria-label="Monthly transaction volume and SDG value trend"></div>
+              <p id="txnMonthlyTrendNote" class="txn-footnote"></p>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3 id="txnWeeklyTitle">Weekly Trend (Sun-Sat)</h3><p>Two lines for count and SDG value · weeks are Sun–Sat with no gaps</p></div>
+                <span class="panel-unit" id="txnWeeklyRange">LATEST WEEKS</span>
+              </div>
+              <div id="txnWeeklyTrendChart" class="chart txn-dual-chart" role="img" aria-label="Weekly transaction volume and SDG value trend"></div>
+              <p id="txnWeeklyTrendNote" class="txn-footnote"></p>
+            </article>
+          </div>
+        </section>
+
+        <section class="report-section" id="txn-wow">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">04 / WOW TREND</div>
+              <h2>WoW trend</h2>
+              <p>Product and service volume compared across recent Sunday–Saturday weeks.</p>
+            </div>
+            <div class="section-meta">BLUE · AMBER · TEAL</div>
+          </div>
+          <div class="txn-section-panels">
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3>Product WoW Trend (Last 3 Weeks Volume)</h3><p>Grouped bars · exact figures in tooltips</p></div>
+                <span class="panel-unit">SDG / COUNT</span>
+              </div>
+              <div id="txnChannelWowChart" class="chart txn-dual-chart" role="img" aria-label="Grouped bar chart comparing transaction products across the latest three weeks"></div>
+              <p id="txnChannelWowNote" class="txn-footnote"></p>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading">
+                <div><h3>Service WoW Trend (PW vs CW Volume)</h3><p>Previous week vs current week · hover for exact counts</p></div>
+                <span class="panel-unit">SDG / COUNT</span>
+              </div>
+              <div id="txnTypeWowChart" class="chart txn-dual-chart" role="img" aria-label="Grouped bar chart comparing transaction services across the latest two weeks"></div>
+              <p id="txnTypeWowNote" class="txn-footnote"></p>
+            </article>
+          </div>
+          <div class="report-end"><span class="end-rule"></span><span>END OF TRANSACTIONS REPORT</span><span class="end-rule"></span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="libs/echarts.min.js"></script>
+  <script src="libs/xlsx.full.min.js"></script>
+  <script src="js/transaction-rules.js"></script>
+  <script src="js/duration.js"></script>
+  <script src="js/agent-activity.js"></script>
+  <script src="js/weekly-transactions.js"></script>
+  <script src="js/weekly-transaction-demo.js"></script>
+  <script src="js/weekly-transactions-ui.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/themes-data.js"></script>
+  <script src="js/theme-picker.js"></script>
+</body>
+</html>
