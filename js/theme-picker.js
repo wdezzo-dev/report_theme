@@ -290,6 +290,7 @@
     ['body', '14px'], ['table', '13px'], ['.panel-heading p', '13px'], ['.section-heading p', '13px'],
     ['.section-subheading p', '13px'], ['.kpi-meta', '12px'], ['.kpi-label', '11px'],
     ['.legend-row', '12px'], ['.takeaway-copy', '13px'], ['.panel-insight', '13px'],
+    ['.overview-ytd-line', '16px'],
     ['.button', '12px'], ['.nav-link', '16px'], ['.report-tab', '12px']
   ];
   var NUMBER_SIZE_RULES = [
@@ -310,7 +311,7 @@
     { key: 'heading', label: 'Headings & titles', selector: 'h1, h2, h3, .brand-name, .panel-heading h3, .section-heading h2, .section-subheading h3, .aht-card-title' },
     { key: 'kpiLabel', label: 'KPI labels', selector: '.kpi-label, .section-kicker, .eyebrow, .week-picker-label, .sidebar-label' },
     { key: 'kpiNumber', label: 'Big numbers', selector: '.kpi-value, .compare-number, .compare-change strong, .latest-label strong, .legend-value, .agent-state-number b' },
-    { key: 'body', label: 'Body text & tables', selector: 'body, p, td, .kpi-meta, .panel-heading p, .section-heading p, .takeaway-copy, .panel-insight, .legend-row' },
+    { key: 'body', label: 'Body text & tables', selector: 'body, p, td, .kpi-meta, .panel-heading p, .section-heading p, .takeaway-copy, .panel-insight, .legend-row, .overview-ytd-line' },
     { key: 'tableHeader', label: 'Table headers', selector: 'th, .agent-table th .agent-sort' },
     { key: 'controls', label: 'Buttons & navigation', selector: '.button, .report-tab, .nav-link, .sidebar-template, .agent-filter, select, input, .week-picker' }
   ];

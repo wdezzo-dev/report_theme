@@ -58,9 +58,13 @@
     instance.setOption(option, true);
   }
   function resize() {
-    $$('.chart').forEach((dom) => {
+    // Registered app.js charts first (covers hosts without the .chart
+    // class, e.g. AHT mini donuts initialized while their panel was hidden),
+    // then this module's own chart hosts found in the DOM.
+    if (window.WeeklyCharts) window.WeeklyCharts.resizeAll();
+    $$('.chart, .aht-mini-donut').forEach((dom) => {
       const instance = window.echarts && echarts.getInstanceByDom(dom);
-      if (instance) instance.resize();
+      if (instance) { try { instance.resize(); } catch (error) { /* stale instance */ } }
     });
   }
   function channelColor(name, fallbackIndex) {
