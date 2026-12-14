@@ -577,6 +577,7 @@
     setDataStatus,
     setThemeIcons,
     fitNavLabels,
-    syncTopbarHeight
+    syncTopbarHeight,
+    setSidebarCollapsed
   };
 })();
