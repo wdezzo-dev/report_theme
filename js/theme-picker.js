@@ -870,16 +870,45 @@
     }
   }
 
+  var panelOpen = false;
+  var panelSidebarWasExpanded = false;
+  function setSidebar(collapsed) {
+    if (window.WeeklyTxUI && typeof window.WeeklyTxUI.setSidebarCollapsed === 'function') {
+      window.WeeklyTxUI.setSidebarCollapsed(collapsed, false);
+    } else {
+      root.dataset.sidebar = collapsed ? 'rail' : 'expanded';
+    }
+  }
+  function scheduleChartResize() {
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 220);
+  }
   function openPanel() {
     if (!panel) buildPanel();
     refreshPanel();
     panel.hidden = false;
     requestAnimationFrame(function () { panel.classList.add('is-open'); });
+    if (panelOpen) return;
+    panelOpen = true;
+    root.dataset.themePanel = 'open';
+    if (root.dataset.sidebar !== 'rail') {
+      panelSidebarWasExpanded = true;
+      setSidebar(true);
+    } else {
+      panelSidebarWasExpanded = false;
+    }
+    scheduleChartResize();
   }
   function closePanel() {
     if (!panel) return;
     panel.classList.remove('is-open');
     setTimeout(function () { panel.hidden = true; }, 180);
+    if (!panelOpen) return;
+    panelOpen = false;
+    root.removeAttribute('data-theme-panel');
+    var narrow = window.matchMedia('(max-width: 980px)').matches;
+    if (panelSidebarWasExpanded && !narrow) setSidebar(false);
+    panelSidebarWasExpanded = false;
+    scheduleChartResize();
   }
 
   function init() {
@@ -897,11 +926,14 @@
       else if (themeToggle && themeToggle.parentNode) themeToggle.parentNode.insertBefore(toggle, themeToggle);
     }
     toggle.addEventListener('click', function () {
-      if (panel && panel.classList.contains('is-open')) closePanel(); else openPanel();
+      if (panelOpen) closePanel(); else openPanel();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && panel && panel.classList.contains('is-open')) closePanel();
+      if (e.key === 'Escape' && panelOpen) closePanel();
     });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('#sidebarToggle')) panelSidebarWasExpanded = false;
+    }, true);
     apply({ render: false });
     refreshPanel();
   }
