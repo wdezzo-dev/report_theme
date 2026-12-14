@@ -657,7 +657,7 @@
     const classes = ['kpi-card', primary ? 'primary-kpi' : '', gauge ? 'gauge-kpi' : ''].filter(Boolean).join(' ');
     const valClass = ['kpi-value', valueClass || color].filter(Boolean).join(' ');
     const chipHtml = chip ? `<span class="kpi-chip ${chipClass}">${escapeHtml(chip)}</span>` : '';
-    const gaugeHtml = gauge ? `<div class="kpi-gauge-track"><div class="kpi-gauge-fill ${gauge.state}" style="width:${gauge.width}%"></div></div><div class="kpi-target"><span>${escapeHtml(gauge.left)}</span><span>${escapeHtml(gauge.right)}</span></div>` : '';
+    const gaugeHtml = gauge ? `<div class="kpi-gauge-track"><div class="kpi-gauge-fill ${gauge.state}" style="width:${gauge.width}%"></div>${gauge.tickPct !== null && gauge.tickPct !== undefined ? `<span class="kpi-gauge-tick" style="left:${gauge.tickPct}%"></span>` : ''}</div><div class="kpi-target"><span>${escapeHtml(gauge.left)}</span><span>${escapeHtml(gauge.right)}</span></div>` : '';
     return `<article class="${classes}"><div class="kpi-label">${escapeHtml(label)}</div><div class="${valClass}">${escapeHtml(value)}</div><div class="kpi-meta"><span>${escapeHtml(meta || '')}</span>${chipHtml}</div>${gaugeHtml}${extra}</article>`;
   }
 
@@ -769,6 +769,18 @@
     return chart;
   }
 
+  // Charts created while their panel is hidden (e.g. AHT mini donuts on a
+  // first load, when the Overview tab is active) measure 0px at init.
+  // WeeklyTxUI.resize() calls this on tab/sidebar changes so every
+  // registered instance re-measures at its real size.
+  window.WeeklyCharts = {
+    resizeAll() {
+      chartInstances.forEach((chart) => {
+        try { if (!chart.isDisposed?.()) chart.resize(); } catch (error) { /* stale instance */ }
+      });
+    }
+  };
+
   function chartBase() {
     const c = themeColors();
     return {
@@ -807,8 +819,12 @@
     // the proven pattern from the monthly dashboard: the change rides on the
     // data item, the label geometry uses align + lineHeight + a text halo, and
     // the anchor sits above the segments (z:4) with shiftY overlap handling.
+    // Anchor the growth window to the selected week, mirroring lastFour():
+    // rows end at selectedWeek, which is not always the last week in data.
+    const selectedIndex = selectedWeek ? data.weeks.findIndex((w) => w.week === selectedWeek) : -1;
+    const windowEnd = selectedIndex >= 0 ? selectedIndex + 1 : data.weeks.length;
     const weeklyGrowth = rows.map((row, index) => {
-      const firstIndex = data.weeks.length - rows.length;
+      const firstIndex = windowEnd - rows.length;
       const prev = firstIndex + index > 0 ? data.weeks[firstIndex + index - 1] : null;
       return prev && prev.totalEnquiries !== null && row.totalEnquiries !== null && prev.totalEnquiries
         ? row.totalEnquiries / prev.totalEnquiries - 1
@@ -1147,7 +1163,7 @@
       const id = `aht-donut-${channel.toLowerCase().replace(/\s/g,'-')}`;
       const total = sum(rows.map((r)=>r.enquiries));
       const donutHtml = rows.length
-        ? `<div class="aht-mini-donut" id="${id}" role="img" aria-label="Top five ${escapeHtml(channel)} enquiry topics"></div>`
+        ? `<div class="chart aht-mini-donut" id="${id}" role="img" aria-label="Top five ${escapeHtml(channel)} enquiry topics"></div>`
         : '<div class="empty-state">No topic AHT for this channel and week.</div>';
       const listHtml = rows.map((r,i)=>`<div class="aht-topic-row"><div class="aht-topic-row-name"><i class="legend-dot" style="background:${COLORS[i%COLORS.length]}"></i><span title="${escapeHtml(r.topic)}">${escapeHtml(r.topic)}</span></div><div class="aht-topic-row-value">${numberText(r.enquiries)}<small>${minuteText(r.ahtMinutes)}</small></div></div>`).join('') || '<div class="empty-state">No topic AHT for this channel and week.</div>';
       return `<article class="aht-topic-card"><div class="aht-card-head"><div><div class="aht-card-title">${escapeHtml(channel)}</div><div class="aht-card-meta">Top five topics · ${numberText(total)} enquiries</div></div><i class="aht-card-accent" style="background:${CHANNEL_COLORS[channel]}"></i></div><div class="aht-card-body">${donutHtml}<div class="aht-topic-list">${listHtml}</div></div></article>`;
@@ -1164,14 +1180,24 @@
   }
 
   function metricGauge(value, target, direction) {
-    if (value===null || value===undefined || target===null || target===undefined) return { width:0, state:'warn', left:'Target unavailable', right:'N/A' };
+    if (value===null || value===undefined || target===null || target===undefined) return { width:0, state:'warn', left:'Target unavailable', right:'N/A', tickPct:null };
     const pass = direction==='below' ? value < target : value >= target;
-    const ratio = direction==='below' ? value/target : value/100;
-    const width = direction==='below' ? Math.min(100,Math.max(3,ratio*100)) : Math.min(100,Math.max(3,value*100));
+    /* Absolute scale: fill is the value's position on a 0-100 line and the
+       tick marks the target, so fill ending before the tick reads as
+       below target. Percent ceilings use the full 0-100% scale; day-based
+       ceilings (TAT) use 2x target as the scale max (tick at 50%). */
+    let width, tickPct;
+    if (direction==='below' && target > 1) {
+      width = Math.min(100, Math.max(3, (value / (target * 2)) * 100));
+      tickPct = 50;
+    } else {
+      width = Math.min(100, Math.max(3, value * 100));
+      tickPct = Math.max(0, Math.min(100, target * 100));
+    }
     let state = pass ? '' : 'bad';
     if (!pass && direction==='below' && value < target*1.2) state = 'warn';
     if (!pass && direction!=='below' && value >= target*0.9) state = 'warn';
-    return { width, state, left: pass?'TARGET MET':'TARGET MISSED', right: direction==='below' ? `Target < ${target<=1 ? `${(target*100).toFixed(0)}%` : `${target.toFixed(1)} days`}` : `Target ≥ ${(target*100).toFixed(0)}%` };
+    return { width, state, tickPct, left: pass?'TARGET MET':'TARGET MISSED', right: direction==='below' ? `Target < ${target<=1 ? `${(target*100).toFixed(0)}%` : `${target.toFixed(1)} days`}` : `Target ≥ ${(target*100).toFixed(0)}%` };
   }
 
   function renderComplaintsKpis(data) {
@@ -2210,6 +2236,36 @@
         renderOperations(reportData);
       });
     }
+    if (!host._opsDragWired) {
+      host._opsDragWired = true;
+      let dragState = null;
+      host.addEventListener('pointerdown', (e) => {
+        const scroller = e.target.closest('.ops-timeline-scroll');
+        if (!scroller || e.button !== 0) return;
+        dragState = { scroller, startX: e.clientX, startScrollLeft: scroller.scrollLeft, dragged: false };
+        try { scroller.setPointerCapture(e.pointerId); } catch (err) { /* capture is best-effort */ }
+      });
+      host.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.startX;
+        if (!dragState.dragged && Math.abs(dx) < 4) return;
+        dragState.dragged = true;
+        dragState.scroller.classList.add('is-dragging');
+        dragState.scroller.scrollLeft = dragState.startScrollLeft - dx;
+      });
+      const endDrag = () => {
+        if (!dragState) return;
+        const wasDragged = dragState.dragged;
+        dragState.scroller.classList.remove('is-dragging');
+        dragState = null;
+        if (wasDragged) {
+          const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); host.removeEventListener('click', swallow, true); };
+          host.addEventListener('click', swallow, true);
+        }
+      };
+      host.addEventListener('pointerup', endDrag);
+      host.addEventListener('pointercancel', endDrag);
+    }
     host.innerHTML = `<div class="panel ops-timeline-panel">
       <div class="ops-timeline-head">
         <div>
@@ -2280,8 +2336,6 @@
     const resolution = asNumber(complaint.resolutionRate) ?? derivedResolution;
     const resolutionTarget = targets.resolutionRate ?? 0.95;
     const enqChip = overviewChip(enquiryPct, false, true);
-    const complaintChip = overviewChip(complaintPct, true);
-    const requestsChip = overviewChip(requestsPct, true);
     const volumeChip = overviewChip(change.count);
     const valueChip = overviewChip(change.value);
 
@@ -2318,7 +2372,10 @@
     const tatText = window.Duration ? window.Duration.dashDays(tat) : (tat === null || tat === undefined ? 'N/A' : `${Number(tat).toFixed(1)} days`);
     const tatTargetText = Number.isInteger(Number(tatTarget)) ? `${tatTarget} days` : `${Number(tatTarget).toFixed(1)} days`;
     const complaintMover = Math.abs(complaintPct ?? 0) >= Math.abs(requestsPct ?? 0)
-      ? { label: 'Complaints', pct: complaintPct } : { label: 'Service requests', pct: requestsPct };
+      ? { label: 'Complaints', pct: complaintPct, current: asNumber(complaint.complaints), prior: asNumber(priorComplaint.complaints) }
+      : { label: 'Service requests', pct: requestsPct, current: asNumber(complaint.serviceRequests), prior: asNumber(priorComplaint.serviceRequests) };
+    const complaintNote = Number.isFinite(complaintMover.pct)
+      ? `<div class="overview-change-note"><span>Biggest move · ${escapeHtml(complaintMover.label)}</span><strong>${escapeHtml(changeText(complaintMover.current, complaintMover.prior))}</strong></div>` : '';
     const txMoves = [
       { label: 'Transaction volume', pct: change.count },
       { label: 'Transaction value', pct: change.value },
@@ -2330,13 +2387,13 @@
       overviewBlock('Enquiries', `Latest week · ${latest.week}`, enquiryKpiCards(latest, previous), '',
         overviewChangeNote('Enquiries', enquiryPct, false, true), 'overview-kpis-four'),
       overviewBlock('Complaints & requests', `Latest week · ${latest.week}`, [
-        renderKpiCard({ label: 'Complaints', value: numberText(complaint.complaints), meta: 'Latest week', color: 'red', chip: complaintChip.text, chipClass: complaintChip.cls }),
-        renderKpiCard({ label: 'Service requests', value: numberText(complaint.serviceRequests), meta: 'Latest week', color: 'blue', chip: requestsChip.text, chipClass: requestsChip.cls }),
-        renderKpiCard({ label: 'SLA compliance', value: percentText(sla), meta: `Target ≥ ${percentText(slaTarget)}`, valueClass: sla === null || sla === undefined ? '' : (sla >= slaTarget ? 'green' : 'red') }),
-        renderKpiCard({ label: 'Resolution rate', value: percentText(resolution), meta: `Target ≥ ${percentText(resolutionTarget)}`, valueClass: resolution === null ? 'amber' : (resolution >= resolutionTarget ? 'green' : 'red'), extra: '<div class="overview-derived-note">Solved tickets as a share of all cases</div>' }),
-        renderKpiCard({ label: 'Escalation rate', value: percentText(escalation), meta: `Target < ${percentText(escalationTarget)}`, valueClass: escalation === null || escalation === undefined ? '' : (escalation < escalationTarget ? 'green' : 'red') }),
-        renderKpiCard({ label: 'TAT · average resolution', value: tatText, meta: `Target < ${tatTargetText}`, valueClass: tat === null || tat === undefined ? '' : (tat < tatTarget ? 'green' : 'red') })
-      ], '', overviewChangeNote(complaintMover.label, complaintMover.pct, true), 'overview-kpis-three'),
+        renderKpiCard({ label: 'Complaints', value: numberText(complaint.complaints), meta: 'Latest week', color: 'red', chip: changeText(asNumber(complaint.complaints), asNumber(priorComplaint.complaints)) }),
+        renderKpiCard({ label: 'Service requests', value: numberText(complaint.serviceRequests), meta: 'Latest week', color: 'blue', chip: changeText(asNumber(complaint.serviceRequests), asNumber(priorComplaint.serviceRequests)) }),
+        renderKpiCard({ label: 'SLA compliance', value: percentText(sla), meta: 'Cases meeting SLA', gauge: metricGauge(sla, slaTarget, 'atleast'), valueClass: sla === null || sla === undefined ? '' : (sla >= slaTarget ? 'green' : 'red') }),
+        renderKpiCard({ label: 'Resolution rate', value: percentText(resolution), meta: resolution === null ? 'Fill the Resolution Rate column in Excel' : 'Share of cases resolved', gauge: metricGauge(resolution, resolutionTarget, 'atleast'), valueClass: resolution === null ? 'amber' : (resolution >= resolutionTarget ? 'green' : 'red') }),
+        renderKpiCard({ label: 'Escalation rate', value: percentText(escalation), meta: 'Share of cases escalated', gauge: metricGauge(escalation, escalationTarget, 'below'), valueClass: escalation === null || escalation === undefined ? '' : (escalation < escalationTarget ? 'green' : 'red') }),
+        renderKpiCard({ label: 'TAT · average resolution', value: tatText, meta: 'Average turnaround time', gauge: metricGauge(tat, tatTarget, 'below'), valueClass: tat === null || tat === undefined ? '' : (tat < tatTarget ? 'green' : 'red') })
+      ], '', complaintNote, 'overview-kpis-three'),
       overviewBlock('Agent Activities', 'Unique user IDs', [
         renderKpiCard({ label: 'Total agents', value: numberText(agentSummary.total), meta: 'Unique agent IDs' }),
         renderKpiCard({ label: 'Non-active agents', value: numberText(agentSummary.nonActive), meta: `${numberText(agentSummary.openTickets)} open tickets`, valueClass: agentSummary.nonActive ? 'red' : 'green' })
